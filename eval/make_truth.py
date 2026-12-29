@@ -12,8 +12,15 @@ truth = {"instruments": {}, "inline": ["PSV-30103A", "PSV-30103B", "PV-30101", "
          "lines": ['1/2"-CI-20-30124-BC01', '28"-PT-20-30101-BC01', '3"-PT-20-30102-BC01', '2"-PT-20-30103-BC01', '2"-PT-20-30104-BC01', '2"-PT-20-30118-BC01',
                    '3"-WJ-20-30120-BC01', '3"-SA-20-30121-BC01', 'TBA-VF-20-30106-AC01', 'TBA-VF-20-30108-AC01', 'TBA-VF-20-30110-AC01', 'TBA-VF-20-30111-AC01',
                    'TBA-VF-20-30122-BC01', '24"-PV-20-30109-BC01', '4"-DC-20-30119-BC01', '12"-PW-20-30114-BC01', 'TBA-PW-20-30115-BC01'],
-         "nozzles": "N1 N2 N3 N4 N5 N6A/B N7 N8A-E N9A-E N10 MW1 MW2 K1A/B/C K2A/B/C K3A/B/C K4 K5A/B K6A/B K7A/B K8 K9 K10".split(),
-         "equipment": ["20VA301"]}
+         "nozzles": "N1 N2 N3 N4 N5 N6A N6B N7 N8A-E N9A-E N10 MW1 MW2 K1A/B/C K2A/B/C K3A/B/C K4 K5A/B K6A/B K7A/B K8 K9 K10".split(),
+         "equipment": ["20VA301"],
+         "untagged_valves": {"ball": 61, "check": 7, "globe": 3},
+         # Acceptable words at each end of each line, by sequence number, following the arrows on the drawing.
+         "ends": {"30124": ["DEMULSIFIER", "30101"], "30101": ["INLET HEATER", "N1"], "30102": ["GLYCOL", "30101"], "30103": ["2ND STAGE", "30101"],
+                  "30104": ["FUEL GAS", "30101"], "30118": ["UTILITY", "N7"], "30120": ["SAND JET", "N8"], "30121": ["N9", "SAND HANDLING"],
+                  "30106": ["PSV-30103A|N5", "FLARE"], "30108": ["PSV-30103B|N5", "30106"], "30110": ["30122|PV-30101", "30106"],
+                  "30111": ["30109|BDV-30104", "30106"], "30122": ["30109", "30110|PV-30101"], "30109": ["N2", "SUCTION COOLER"],
+                  "30119": ["N6", "CLOSED DRAIN"], "30114": ["N3", "30115|SDV-30122|LV-30121"], "30115": ["30114|LV-30121|SDV-30122", "V-101"]}}
 for names, loc in ((DCS, "DCS / shared display"), (PLC, "PLC / safety logic"), (FIELD, "Field")):
     for t in names.split():
         truth["instruments"][t] = {"count": 1, "location": loc}

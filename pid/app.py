@@ -134,18 +134,19 @@ def _analyse(pid, limit, use_claude):
     try:
         p = store.load(pid)
         if use_claude:
-            rows, sheet, warnings = extract.analyse(store.source(p), p["page"], p["local"], run, tell)
+            loc = p["local"]
+            rows, sheet, warnings = extract.analyse(store.source(p), p["page"], loc, run, tell)
         else:
-            r = 1
+            loc, r = p["local"], 1
             rows, sheet = extract.merge(p["local"], {}, [], {}, r), {}
             for i, row in enumerate(rows):
                 row["id"] = f"{row['list'][0]}{i + 1}"
             warnings = ["Read without Claude: instrument bubbles only, tags from local OCR."]
         with store.lock(pid):
             p = store.load(pid)
-            p.update(rows=rows, sheet=sheet, warnings=warnings, state="done", history=[], dismissed=[],
+            p.update(local=loc, rows=rows, sheet=sheet, warnings=warnings, state="done", history=[], dismissed=[],
                      cost=round(p["cost"] + run.cost, 4),
-                     run={"cost": round(run.cost, 4), "calls": run.calls, "cached": run.cached, "seconds": round(time.time() - t), "claude": use_claude})
+                     run={"cost": round(run.cost, 4), "calls": run.calls, "cached": run.cached, "retried": run.retried, "seconds": round(time.time() - t), "claude": use_claude})
             store.save(pid, p)
     except Exception as e:
         traceback.print_exc()

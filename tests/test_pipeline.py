@@ -52,16 +52,20 @@ def fake(run, label, system, content, schema, **kw):
                 n = "800"  # a misread the other readers must outvote
             cells.append({"cell": i, "letters": a, "number": n, "is_instrument": True})
         return {"cells": cells}
+    if label.startswith(("valves", "types")):
+        return {"cells": [{"cell": 1, "shape": "empty circle", "is_valve": True, "valve_type": "ball", "size": '2"', "lock": ""}]}
+    if label.startswith("labels"):
+        return {"cells": [{"cell": int(n), "text": '4"-PG-10-1001-A1'} for n in re.findall(r"\d+", text)[:1]]}
     if label.startswith("tile"):
-        if label == "tile 2":
+        if label.startswith("tile 2"):
             raise llm.LLMError("tile 2: gateway returned 529")
-        e = {k: [] for k in extract.TILE_SCHEMA["properties"]}
+        e = {k: [] for k in extract.TILE_KEYS}
         e["lines"] = [{"number": '4"-PG-10-1001-A1', "size": '4"', "service_code": "PG", "unit": "10", "sequence": "1001", "spec": "A1", "insulation": "",
                        "text_ids": [], "box": [10, 10, 60, 20], "unsure": False}]
         return e
-    if label == "sheet":
-        return {"sheet": {"title": "Test", "drawing_number": "", "revision": "", "plant": "", "status": ""}, "lines": [],
-                "loops": [{"number": "101", "service": "Gas pressure", "connected_to": "V-1"}]}
+    if label.startswith("sheet"):
+        return {"sheet": {"title": "Test", "drawing_number": "", "revision": "", "plant": "", "status": ""}, "lines": [{"number": '4"-PG-10-1001-A1', "route": "", "from_": "V-1 N1", "to": "V-2", "fluid": "Gas"}],
+                "loops": [{"key": "P-101", "service": "Gas pressure", "connected_to": "V-1"}]}
     return {"answer": "One.", "found": True, "cited_rows": ["i1", "nope"]}
 
 
@@ -110,6 +114,9 @@ def test_votes_failed_tile_review_undo_export(client):
     if len(extract.tiles(store.source(store.load(pid)), 0, store.load(pid)["local"]["bubbles"])) > 1:
         assert any("tile 2" in w for w in p["warnings"])  # a failed tile is reported, not hidden
 
+    line = next(r for r in p["rows"] if r["list"] == "lines")
+    assert line["confidence"] == "high" and line["fields"]["from"] == "V-1 N1"  # matched by number never by a row id
+    assert [r["fields"]["size"] for r in p["rows"] if r["list"] == "valves"] == ['2"']
     rid = tags["TI-300"]["id"]
     r = client.patch(f"/api/projects/{pid}/rows/{rid}", json={"fields": {"tag": "LG-301"}}).json()["row"]
     assert r["status"] == "edited" and r["fields"]["function"] == "Level gauge" and r["fields"]["loop"] == "301" and r["original"]["tag"] == "TI-300"
@@ -170,3 +177,60 @@ def test_isa():
     assert isa.describe("PDALL") == "Differential pressure alarm low-low"
     assert isa.split("20-PT-1001A") == ("PT", "1001", "A")
     assert isa.normalise("pit 30101") == "PIT-30101"
+
+
+def test_conform_repairs_loose_answers():
+    s = llm.strict(extract.SYMBOL_SCHEMA)
+    d = llm.conform({"valves": [{"tag": None, "valve_type": "bowtie", "box": [1, 2.0, 3, 4]}, "junk"]}, s)
+    assert d["instruments"] == [] and len(d["valves"]) == 1
+    assert d["valves"][0]["valve_type"] == "other" and d["valves"][0]["tag"] == "" and d["valves"][0]["box"] == [1, 2, 3, 4]
+
+
+def test_interlock_is_linked_to_the_valve_beside_it_only():
+    row = lambda lst, tag, x, **f: {"list": lst, "bbox": [x, 0, x + 20, 20], "fields": {"tag": tag, "location": "", "type": "", "connected_to": "", **f}}
+    a, b = (row("instruments", "I-1", x, location="Interlock logic") for x in (40, 900))
+    extract.link_interlocks([a, b, row("valves", "SDV-1", 0, type="shutdown")], 10)
+    assert "SDV-1" in a["fields"]["connected_to"] and b["fields"]["connected_to"] == ""
+
+
+def test_line_ends_need_two_readings_that_agree():
+    row = lambda n: {"list": "lines", "confidence": "high", "why": "ok", "fields": {"number": n}}
+    q = lambda n, a, b: {"number": n, "from_": a, "to": b, "fluid": ""}
+    rows = [row("L-1"), row("L-2")]
+    extract.fill_ends(rows, {"lines": [q("L-2", "V-1 N3", "FLARE"), q("L-1", "P-1", "V-1")]}, {"lines": [q("L-1", "P-1", "V-9"), q("L-2", "N3", "TO FLARE")]})
+    assert rows[0]["confidence"] == "medium" and "V-9" in rows[0]["why"]
+    assert rows[1]["confidence"] == "high" and rows[1]["fields"]["from"] == "V-1 N3"
+
+
+def test_blank_size_comes_from_touching_text_unless_a_neighbour_owns_it():
+    v = lambda x, size: {"list": "valves", "bbox": [x, 0, x + 20, 20], "confidence": "high", "why": "ok", "fields": {"size": size}}
+    text = lambda x, s: {"text": s, "bbox": [x, 0, x + 10, 10]}
+    a, b, c = v(0, ""), v(200, ""), v(230, '3/4"')
+    extract.fill_sizes([a, b, c], [text(21, "TBA"), text(219, '3/4"')], 20)
+    assert a["fields"]["size"] == "TBA" and a["confidence"] == "medium"
+    assert b["fields"]["size"] == ""
+
+
+def test_a_short_gateway_dropout_is_waited_out(monkeypatch, tmp_path):
+    from types import SimpleNamespace as NS
+    tries = []
+
+    class Stream:
+        def __init__(self, **body): pass
+        def __enter__(self):
+            tries.append(1)
+            if len(tries) < 3:
+                raise llm.httpx.ConnectError("down")
+            return self
+        def __exit__(self, *a): return False
+        def get_final_message(self):
+            return NS(usage=NS(input_tokens=1, output_tokens=1), stop_reason="end_turn", content=[NS(type="text", text='{"word": "ready"}')])
+
+    monkeypatch.setattr(llm, "WAITS", (0, 0, 0))
+    monkeypatch.setattr(llm, "CACHE", tmp_path)
+    monkeypatch.setattr(llm, "LEDGER", tmp_path / "ledger.jsonl")
+    monkeypatch.setattr(llm, "env", lambda: {"key": "k", "base": "http://localhost", "model": "claude-sonnet-5-5", "budget": 20, "confirm": 1})
+    monkeypatch.setattr(llm, "_client", lambda base, key: NS(messages=NS(stream=Stream)))
+    run = llm.Run("t", "t", 1)
+    assert llm.ask(run, "x", "s", [{"type": "text", "text": "hi"}], llm.strict({"type": "object", "properties": {"word": {"type": "string"}}})) == {"word": "ready"}
+    assert run.retried == 2 and run.calls == 1

@@ -102,8 +102,8 @@ def run(rows, loc):
     for p in psv:
         s = p["fields"].get("set_pressure", "")
         if not s or OPEN.search(s):
-            add("warning", "Relief valves", f"{p['fields']['tag'] or 'Relief valve'}: set pressure {'is ' + s if s else 'not found'}", "The set pressure is needed to check the relief case.", [p])
-        near = [v for v in valves if v not in psv and _d(v["bbox"], p["bbox"]) < 7.5 * size and v["fields"]["type"] in ("ball", "gate")
+            add("warning", "Relief valves", f"{p['fields']['tag'] or 'Relief valve'}: set pressure {'is still open' if s else 'not found'}", (f"Drawn as: {s}. " if s else "") + "It is needed to check the relief case.", [p])
+        near = [v for v in valves if v not in psv and _d(v["bbox"], p["bbox"]) < 7.5 * size and v["fields"]["type"] in ("ball", "gate") and v["fields"]["size"]
                 and not v["fields"]["lock"] and not re.search(r"^(1/2|3/4|1)\"?$", v["fields"]["size"].strip())]
         if near:
             add("info", "Relief valves", f"{p['fields']['tag'] or 'Relief valve'}: nearby valve has no lock marking", "If it is in the relief path it should be locked open (LO).", near + [p])
@@ -123,9 +123,10 @@ def run(rows, loc):
                 add("warning", "Nozzles", f"{n['fields']['mark']} is on the drawing but not in the nozzle table", "", [n])
 
     # 6 off-page connectors
-    for c in by["connectors"]:
-        if not c["fields"]["drawing_ref"].strip():
-            add("warning", "Off-page connectors", f"No drawing number: {c['fields']['text']}", "The continuation sheet cannot be found from this arrow.", [c])
+    blank = [c for c in by["connectors"] if not c["fields"]["drawing_ref"].strip()]
+    if blank:
+        add("warning", "Off-page connectors", f"{len(blank)} of {len(by['connectors'])} off-page arrows have no drawing number",
+            "The continuation sheet cannot be found from: " + "; ".join(c["fields"]["text"] for c in blank), blank)
 
     # 7 lines
     seq = defaultdict(list)
@@ -139,13 +140,12 @@ def run(rows, loc):
 
     ends = " ".join(ln["fields"]["from"] + " " + ln["fields"]["to"] for ln in by["lines"]).upper()
     if ends.strip():
-        hung = " ".join(r["fields"]["connected_to"] + " " + r["fields"]["service"] for r in inst).upper()
         def used(mark, text):
             stem = re.split(r"[/]", mark)[0]
             return re.search(rf"\b{re.escape(mark)}\b|\b{re.escape(stem)}\b", text)
-        bare = [n for n in z if n["fields"]["on_drawing"] == "yes" and re.match(r"^N\d", n["fields"]["mark"]) and not used(n["fields"]["mark"], ends) and not used(n["fields"]["mark"], hung)]
+        bare = [n for n in z if n["fields"]["on_drawing"] == "yes" and re.match(r"^N\d", n["fields"]["mark"]) and not used(n["fields"]["mark"], ends)]
         for n in bare:
-            add("warning", "Lines", f"{n['fields']['mark']}: no numbered line found at this nozzle", "The pipe here may have no line number on the drawing, or its start and end were not followed correctly.", [n])
+            add("warning", "Lines", f"{n['fields']['mark']}: no numbered line found at this nozzle", "The pipe here may have no line number on the drawing, only an instrument may be connected, or the line was not followed correctly.", [n])
 
     # 8 open values
     fields = {"lines": ["number", "size", "spec"], "valves": ["size"], "equipment": ["details"], "nozzles": ["size"], "instruments": ["setpoint"]}
@@ -153,7 +153,7 @@ def run(rows, loc):
         hit = [r for r in by[lst] if any(OPEN.search(str(r["fields"].get(k, ""))) for k in keys)]
         if hit:
             add("info", "Open values", f"{len(hit)} {lst if len(hit) > 1 else lst.rstrip('s')} with TBA, TBC or HOLD",
-                ", ".join(filter(None, [r["fields"].get("tag") or r["fields"].get("number") or r["fields"].get("mark") for r in hit]))[:400], hit)
+                ", ".join(filter(None, [r["fields"].get("tag") or r["fields"].get("number") or r["fields"].get("mark") for r in hit]))[:400] or "Untagged: click to see them on the drawing.", hit)
 
     # 9 did we miss anything? Text that looks like a tag or line number but is in no row, and valve-like circles in no row.
     known = "|".join(_clean(str(v)) for r in rows for v in r["fields"].values())
@@ -161,13 +161,15 @@ def run(rows, loc):
     if by["lines"] or valves:  # a local-only read has no such lists, so everything would look missed
         for t in loc["texts"]:
             s = t["text"].strip().upper()
-            if (TAGLIKE.match(s) or LINELIKE.match(s)) and _clean(s) not in known:
+            cx, cy = _c(t["bbox"])
+            listed = any(b[0] - 1 <= cx <= b[2] + 1 and b[1] - 1 <= cy <= b[3] + 1 for r in by["lines"] for b in r.get("places") or [r["bbox"]] if b)
+            if (TAGLIKE.match(s) or LINELIKE.match(s)) and _clean(s) not in known and not listed:
                 lost[s].append(t)
     for ts in lost.values():
         add("warning", "Possibly missed", f'"{ts[0]["text"]}" is on the drawing but in no list',
             "Read by OCR, so it may be a misread of a listed item. Add a row if it is real.", [], ts[0]["bbox"])
     if valves:
-        lost = [p for p in loc["plain_circles"] if not any(r["bbox"] and np.hypot(_c(r["bbox"])[0] - p["cx"], _c(r["bbox"])[1] - p["cy"]) < 1.2 * size for r in valves + by["specials"])]
+        lost = [p for p in loc["plain_circles"] if p.get("valve") is not False and not any(r["bbox"] and np.hypot(_c(r["bbox"])[0] - p["cx"], _c(r["bbox"])[1] - p["cy"]) < 1.2 * size for r in valves + by["specials"])]
         for p in lost[:30]:
             add("warning", "Possibly missed", "Valve-like circle in no list", "Geometry found an empty circle here that no row covers.", [],
                 [p["cx"] - p["r"], p["cy"] - p["r"], p["cx"] + p["r"], p["cy"] + p["r"]])

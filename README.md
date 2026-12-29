@@ -27,17 +27,17 @@ For the Claude passes, copy `.env.example` to `.env` and fill in `ANTHROPIC_BASE
 | Render | `pid/render.py` | Any region of the page at any sharpness |
 | Find symbols | `pid/detect.py` | Circles, squares and diamonds from the PDF's vector paths; from pixels if it is a scan |
 | Read text | `pid/text.py` | PDF text layer if there is one, otherwise local OCR in two directions |
-| Claude passes | `pid/extract.py` | Numbered crops, overlapping tiles, re-reads of disagreements, one whole-sheet pass |
+| Claude passes | `pid/extract.py` | Numbered crops, overlapping tiles, close-ups of valves and labels, re-reads of disagreements, two whole-sheet passes for line ends |
 | Merge | `pid/extract.py` | OCR, crop and tile readings vote on each tag |
 | Tag meaning | `pid/isa.py` | ISA-5.1 letters to words, by rule |
 | Checks | `pid/checks.py` | Rules over the reviewed rows; no AI |
 | Questions | `pid/answer.py` | Answers from the rows only; cited ids are checked |
-| Cost | `pid/llm.py` | Disk cache, cost ledger, spending limits |
+| Cost | `pid/llm.py` | Disk cache, cost ledger, spending limits, retries |
 | Export, storage, API, page | `pid/export.py`, `pid/store.py`, `pid/app.py`, `pid/static/` | |
 
 **Confidence** is agreement between separate readings, not the model's opinion of itself: *Agree*, *Check* or *Doubtful*.
 
-**Spending limits:** a run estimated above $1 needs a click to confirm; each run has a ceiling; calls stop near $20 in total. Calls already in flight can go slightly past a ceiling. Costs are computed from token counts and list prices, so the gateway's own figure may differ. Change the limits and the model in `.env`.
+**Spending limits:** a run estimated above $1 needs a click to confirm; each run has a ceiling; calls stop near $20 in total. Calls already in flight can go slightly past a ceiling. Reading the supplied A1 sheet from scratch cost $0.63; the estimate shown beforehand is deliberately higher. Costs are computed from token counts and list prices, so the gateway's own figure may differ. Change the limits and the model in `.env`.
 
 ## Test
 
@@ -57,4 +57,4 @@ The project id is the last part of the address in the browser. The app never rea
 
 - One user, on one computer: the server listens on localhost only and has no login.
 - Sheets are read one at a time; signals and lines are not followed from sheet to sheet.
-- From/to and service text come from one model pass with no second reader. Check them.
+- Line ends are read twice and flagged when the readings differ; both can still be wrong. Service text is read once. See `docs/NOTE.md` for what was measured.

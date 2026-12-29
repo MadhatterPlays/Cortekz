@@ -32,6 +32,18 @@ show("Line numbers", map(c, T["lines"]), [c(r["fields"]["number"]) for r in rows
 show("Nozzles", T["nozzles"], [r["fields"]["mark"] for r in rows if r["list"] == "nozzles"])
 show("Equipment", T["equipment"], [r["fields"]["tag"] for r in rows if r["list"] == "equipment"])
 print("Valves listed:", sum(r["list"] == "valves" for r in rows), Counter(r["fields"]["type"] for r in rows if r["list"] == "valves"))
+print("  untagged, by eye:", T["untagged_valves"], "listed:", dict(Counter(r["fields"]["type"] for r in rows if r["list"] == "valves" and not r["fields"]["tag"])))
+flagged = {r["fields"]["number"]: "Check the ends" in r["why"] for r in rows if r["list"] == "lines"}
+ends = {"right": 0, "blank": [], "wrong": []}
+for r in rows:
+    seq = next((q for q in T["ends"] if r["list"] == "lines" and f"-{q}-" in r["fields"]["number"]), None)
+    for k, want in zip(("from", "to"), T["ends"].get(seq, [])):
+        got = r["fields"][k].upper()
+        if any(w in got for w in want.split("|")):
+            ends["right"] += 1
+        else:
+            ends["wrong" if got else "blank"].append(f"{seq} {k}: {got} ({'flagged' if flagged[r['fields']['number']] else 'NOT FLAGGED'})")
+print(f"Line ends (from/to): {ends['right']} of {2 * len(T['ends'])} right; blank {ends['blank']}; wrong {ends['wrong']}; {sum(flagged.values())} lines flagged")
 tags = [(r["confidence"], r["fields"]["tag"] in T["instruments"]) for r in ins]
 for k in ("high", "medium", "low"):
     n = [ok for conf, ok in tags if conf == k]

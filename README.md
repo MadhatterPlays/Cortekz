@@ -57,4 +57,4 @@ The project id is the last part of the address in the browser. The app never rea
 
 - One user, on one computer: the server listens on localhost only and has no login.
 - Sheets are read one at a time; signals and lines are not followed from sheet to sheet.
-- Line ends are read twice and flagged when the readings differ; both can still be wrong. Service text is read once. See `docs/NOTE.md` for what was measured.
+- Line ends are read twice and flagged when the readings differ; both can still be wrong. Service text is read once. See `docs/NOTE.md` (or `docs/NOTE.pdf`) for what was measured.

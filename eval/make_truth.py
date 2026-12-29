@@ -1,4 +1,4 @@
-"""Answer key for P&ID.pdf, read by eye from image crops, not by the pipeline. The app never reads this file.
+"""Answer key for P&ID.pdf, made by Claude Code from close-up crops, separately from the pipeline. No engineer has checked it. The app never reads this file.
 Counts per tag: an interlock diamond legitimately repeats."""
 import json
 from pathlib import Path

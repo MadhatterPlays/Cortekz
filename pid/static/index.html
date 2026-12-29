@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P&amp;ID Lists</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23103a4f'/><circle cx='16' cy='16' r='8.5' fill='none' stroke='%23fff' stroke-width='2.2'/><path d='M7.5 16h17' stroke='%23fff' stroke-width='2.2'/></svg>">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header id="top">
+  <button class="brand" id="home" title="All sheets">
+    <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M5 16h22" stroke="currentColor" stroke-width="2.4"/></svg>
+    <span>P&amp;ID Lists</span>
+  </button>
+  <div class="sheet" id="sheetName"></div>
+  <div class="grow"></div>
+  <div class="review" id="review" hidden><div class="bar"><i id="barFill"></i></div><span id="barText"></span></div>
+  <button class="ghost" id="cost" title="API spend"></button>
+  <button class="ghost" id="help" title="Keyboard shortcuts (?)">Shortcuts</button>
+  <button class="solid" id="export" hidden>Export to Excel</button>
+</header>
+
+<main id="homeView" hidden>
+  <section class="drop" id="drop">
+    <h1>Turn a P&amp;ID into lists you can check</h1>
+    <p>Every row links to its place on the drawing.</p>
+    <label class="solid big">Upload a P&amp;ID<input type="file" id="file" accept=".pdf,.png,.jpg,.jpeg" hidden></label>
+    <small>PDF, PNG or JPG. Or drop a file here.</small>
+  </section>
+  <section id="sheets"></section>
+</main>
+
+<main id="work" hidden>
+  <section id="viewer" tabindex="-1" aria-label="Drawing">
+    <div id="stage"><img id="base" alt="" draggable="false"><img id="crisp" alt="" draggable="false"><svg id="marks"></svg></div>
+    <div id="tip" hidden></div>
+    <div class="tools">
+      <button id="zin" title="Zoom in (+)">+</button><button id="zout" title="Zoom out (−)">−</button>
+      <button id="fit" title="Whole sheet (F)">Fit</button>
+      <button id="toggleMarks" title="Show or hide marks (M)" class="on">Marks</button>
+    </div>
+    <div class="legend" id="legend"><span><i class="k high"></i>Readers agree</span><span><i class="k medium"></i>Check</span><span><i class="k low"></i>Doubtful</span><span><i class="k done"></i>Reviewed</span></div>
+    <div id="drawHint" hidden>Drag a box around the missing item. Esc to cancel.</div>
+  </section>
+  <div id="split" title="Drag to resize"></div>
+  <section id="panel">
+    <nav id="tabs" role="tablist"></nav>
+    <div id="body"></div>
+    <div id="inspector" hidden></div>
+  </section>
+</main>
+<div id="overlay" hidden></div>
+<div id="modal" hidden></div>
+<div id="toast" role="status"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

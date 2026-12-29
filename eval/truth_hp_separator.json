@@ -1,0 +1,289 @@
+{
+ "instruments": {
+  "PAHH-30102": {
+   "count": 1,
+   "location": "DCS / shared display"
+  },
+  "PALL-30102": {
+   "count": 1,
+   "location": "DCS / shared display"
+  },
+  "PI-30102": {
+   "count": 1,
+   "location": "DCS / shared display"
+  },
+  "PIC-30101": {
+   "count": 1,
+   "location": "DCS / shared display"
+  },
+  "FI-30141": {
+   "count": 1,
+   "location": "DCS / shared display"
+  },
+  "LAHH-30112": {
+   "count": 1,
+   "location": "DCS / shared display"
+  },
+  "LALL-30112": {
+   "count": 1,
+   "location": "DCS / shared display"
+  },
+  "LI-30112": {
+   "count": 1,
+   "location": "DCS / shared display"
+  },
+  "TI-30131": {
+   "count": 1,
+   "location": "DCS / shared display"
+  },
+  "LIC-30111": {
+   "count": 1,
+   "location": "DCS / shared display"
+  },
+  "LI-30122": {
+   "count": 1,
+   "location": "DCS / shared display"
+  },
+  "TAH-30131": {
+   "count": 1,
+   "location": "DCS / shared display"
+  },
+  "LAHH-30122": {
+   "count": 1,
+   "location": "DCS / shared display"
+  },
+  "LALL-30122": {
+   "count": 1,
+   "location": "DCS / shared display"
+  },
+  "TAL-30131": {
+   "count": 1,
+   "location": "DCS / shared display"
+  },
+  "LIC-30121": {
+   "count": 1,
+   "location": "DCS / shared display"
+  },
+  "PSLL-30102": {
+   "count": 1,
+   "location": "PLC / safety logic"
+  },
+  "PY-30102": {
+   "count": 1,
+   "location": "PLC / safety logic"
+  },
+  "PSHH-30102": {
+   "count": 1,
+   "location": "PLC / safety logic"
+  },
+  "LY-30112": {
+   "count": 1,
+   "location": "PLC / safety logic"
+  },
+  "SY-30101": {
+   "count": 1,
+   "location": "PLC / safety logic"
+  },
+  "LSHH-30112": {
+   "count": 1,
+   "location": "PLC / safety logic"
+  },
+  "LSLL-30112": {
+   "count": 1,
+   "location": "PLC / safety logic"
+  },
+  "LY-30122": {
+   "count": 1,
+   "location": "PLC / safety logic"
+  },
+  "LSLL-30122": {
+   "count": 1,
+   "location": "PLC / safety logic"
+  },
+  "LSHH-30122": {
+   "count": 1,
+   "location": "PLC / safety logic"
+  },
+  "TY-30131": {
+   "count": 1,
+   "location": "PLC / safety logic"
+  },
+  "TSH-30131": {
+   "count": 1,
+   "location": "PLC / safety logic"
+  },
+  "TSL-30131": {
+   "count": 1,
+   "location": "PLC / safety logic"
+  },
+  "SY-30112": {
+   "count": 1,
+   "location": "PLC / safety logic"
+  },
+  "SY-30122": {
+   "count": 1,
+   "location": "PLC / safety logic"
+  },
+  "ZSH-30104": {
+   "count": 1,
+   "location": "Field"
+  },
+  "ZSL-30104": {
+   "count": 1,
+   "location": "Field"
+  },
+  "ZT-30104": {
+   "count": 1,
+   "location": "Field"
+  },
+  "FT-30141": {
+   "count": 1,
+   "location": "Field"
+  },
+  "PIT-30101": {
+   "count": 1,
+   "location": "Field"
+  },
+  "PIT-30102": {
+   "count": 1,
+   "location": "Field"
+  },
+  "PG-30105": {
+   "count": 1,
+   "location": "Field"
+  },
+  "ZT-30101": {
+   "count": 1,
+   "location": "Field"
+  },
+  "ZSH-30101": {
+   "count": 1,
+   "location": "Field"
+  },
+  "ZSL-30101": {
+   "count": 1,
+   "location": "Field"
+  },
+  "LT-30111": {
+   "count": 1,
+   "location": "Field"
+  },
+  "LG-30113": {
+   "count": 1,
+   "location": "Field"
+  },
+  "LT-30112": {
+   "count": 1,
+   "location": "Field"
+  },
+  "LT-30121": {
+   "count": 1,
+   "location": "Field"
+  },
+  "LT-30122": {
+   "count": 1,
+   "location": "Field"
+  },
+  "LG-30123": {
+   "count": 1,
+   "location": "Field"
+  },
+  "TIT-30131": {
+   "count": 1,
+   "location": "Field"
+  },
+  "ZSH-30112": {
+   "count": 1,
+   "location": "Field"
+  },
+  "ZSL-30112": {
+   "count": 1,
+   "location": "Field"
+  },
+  "ZT-30112": {
+   "count": 1,
+   "location": "Field"
+  },
+  "ZSH-30122": {
+   "count": 1,
+   "location": "Field"
+  },
+  "ZSL-30122": {
+   "count": 1,
+   "location": "Field"
+  },
+  "ZT-30122": {
+   "count": 1,
+   "location": "Field"
+  },
+  "I-30102": {
+   "count": 3,
+   "location": "Interlock logic"
+  },
+  "I-30112": {
+   "count": 4,
+   "location": "Interlock logic"
+  },
+  "I-30122": {
+   "count": 4,
+   "location": "Interlock logic"
+  }
+ },
+ "inline": [
+  "PSV-30103A",
+  "PSV-30103B",
+  "PV-30101",
+  "BDV-30104",
+  "SDV-30101",
+  "SDV-30112",
+  "SDV-30122",
+  "LV-30111",
+  "LV-30121"
+ ],
+ "lines": [
+  "1/2\"-CI-20-30124-BC01",
+  "28\"-PT-20-30101-BC01",
+  "3\"-PT-20-30102-BC01",
+  "2\"-PT-20-30103-BC01",
+  "2\"-PT-20-30104-BC01",
+  "2\"-PT-20-30118-BC01",
+  "3\"-WJ-20-30120-BC01",
+  "3\"-SA-20-30121-BC01",
+  "TBA-VF-20-30106-AC01",
+  "TBA-VF-20-30108-AC01",
+  "TBA-VF-20-30110-AC01",
+  "TBA-VF-20-30111-AC01",
+  "TBA-VF-20-30122-BC01",
+  "24\"-PV-20-30109-BC01",
+  "4\"-DC-20-30119-BC01",
+  "12\"-PW-20-30114-BC01",
+  "TBA-PW-20-30115-BC01"
+ ],
+ "nozzles": [
+  "N1",
+  "N2",
+  "N3",
+  "N4",
+  "N5",
+  "N6A/B",
+  "N7",
+  "N8A-E",
+  "N9A-E",
+  "N10",
+  "MW1",
+  "MW2",
+  "K1A/B/C",
+  "K2A/B/C",
+  "K3A/B/C",
+  "K4",
+  "K5A/B",
+  "K6A/B",
+  "K7A/B",
+  "K8",
+  "K9",
+  "K10"
+ ],
+ "equipment": [
+  "20VA301"
+ ]
+}
